@@ -204,15 +204,22 @@ function check(raw) {
   const errors = [];
   const bad = new Set();
 
-  // LLPIN: AAA-1234 (also accept without hyphen, and flag the missing hyphen).
-  if (/^[A-Z]{3}-?\d{4}$/.test(id) || (id.length <= 9 && /^[A-Z]{3}/.test(id) && !/^[LU]\d/.test(id))) {
+  // LLPIN: AAA-1234. Anything with a hyphen, or 3 letters followed by digits, is treated as an attempted LLPIN.
+  const looksLLP = id.includes("-") || /^[A-Z]{3}\d{1,5}$/.test(id);
+  if (looksLLP) {
     const ok = /^[A-Z]{3}-\d{4}$/.test(id);
     if (!ok) {
       if (/^[A-Z]{3}\d{4}$/.test(id)) { errors.push("Missing the hyphen: an LLPIN looks like AAA-1234"); bad.add(3); }
       else errors.push("An LLPIN is 3 letters, a hyphen and 4 digits, like AAA-1234");
     }
     return { id, kind: "LLP", valid: ok, errors, bad,
-      fields: { listing: "Not applicable", state: "Not encoded in an LLPIN", year: "Not encoded in an LLPIN", type: "Limited liability partnership" } };
+      fields: ok ? { listing: "Not applicable", state: "Not in an LLPIN", year: "Not in an LLPIN", type: "Limited liability partnership" } : {} };
+  }
+
+  // Too short to be a CIN and not an LLPIN: say so plainly instead of listing 6 errors.
+  if (id.length < 15) {
+    errors.push(`Not a CIN (21 characters, e.g. L17110MH1973PLC019786) or an LLPIN (e.g. AAA-1234)`);
+    return { id, kind: "Unknown", valid: false, errors, bad, fields: {} };
   }
 
   // CIN: 21 characters.
@@ -281,7 +288,7 @@ function render() {
   }
   const nValid = rows.filter(r => r.valid).length;
   const nBad = rows.length - nValid;
-  const nDup = rows.filter(r => r.dup).length;
+  const nDup = new Set(rows.filter(r => r.dup).map(r => r.id)).size;
   let view = rows;
   if (state.filter === "valid") view = rows.filter(r => r.valid);
   if (state.filter === "invalid") view = rows.filter(r => !r.valid);
@@ -309,7 +316,7 @@ function render() {
   results.innerHTML = `
     <div class="summary">
       ${tab("all", "All", rows.length)}${tab("valid", "Valid", nValid)}${tab("invalid", "Invalid", nBad)}
-      ${nDup ? `<span class="hint">${nDup} duplicate${nDup > 1 ? "s" : ""}</span>` : ""}
+      ${nDup ? `<span class="hint">${nDup} ID${nDup > 1 ? "s" : ""} pasted more than once</span>` : ""}
       <span class="spacer"></span>
       <input class="search" type="search" placeholder="Find an ID" aria-label="Find an ID" value="${esc(state.q)}">
     </div>
