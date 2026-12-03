@@ -1,0 +1,13 @@
+{
+  "name": "cin-checker",
+  "version": "1.0.0",
+  "description": "Bulk format checker for Indian CINs and LLPINs. Static page, no build step.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

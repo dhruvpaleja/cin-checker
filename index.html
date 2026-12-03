@@ -1,378 +1,159 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CIN & LLPIN Checker</title>
-<meta name="description" content="Paste Indian CINs and LLPINs, one per line, and see what each one means: valid or not, listed or unlisted, state, year and company type.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #f6f7f9;
-    --surface: #ffffff;
-    --ink: #111827;
-    --ink-2: #4b5563;
-    --ink-3: #9ca3af;
-    --line: #e5e7eb;
-    --brand: #1f4fd8;
-    --brand-soft: #eaf0ff;
-    --ok: #0f7b4f;
-    --ok-soft: #e6f5ee;
-    --bad: #b42318;
-    --bad-soft: #fdecea;
-    --warn: #9a6700;
-    --warn-soft: #fff6dd;
-    --radius: 12px;
-    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  a { color: var(--brand); }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
-  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
-  .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
-  .top small { color: var(--ink-3); }
-  h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.02em; font-weight: 600; }
-  .sub { color: var(--ink-2); margin: 0 0 24px; max-width: 640px; }
-
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-  .input-card { padding: 16px; }
-  label.lbl { display: block; font-weight: 500; margin-bottom: 8px; }
-  textarea {
-    width: 100%; min-height: 168px; resize: vertical; padding: 12px 14px;
-    border: 1px solid var(--line); border-radius: 10px; background: #fbfbfc;
-    font: 14px/1.6 var(--mono); color: var(--ink); outline: none;
-  }
-  textarea:focus { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px var(--brand-soft); }
-  .input-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
-  .hint { color: var(--ink-3); font-size: 13px; }
-  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
-  button {
-    font: inherit; font-size: 14px; font-weight: 500; border-radius: 9px; padding: 8px 14px; cursor: pointer;
-    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-  }
-  button:hover { border-color: #cbd2dc; }
-  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-  button.primary:hover { filter: brightness(1.05); }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  button:focus-visible, .tab:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 1px; }
-
-  .summary { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-  .tab { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; background: var(--surface); cursor: pointer; color: var(--ink-2); }
-  .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .tab .n { font-weight: 600; margin-left: 4px; }
-  .summary .spacer { flex: 1; }
-  .search { border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; font: inherit; font-size: 14px; min-width: 0; width: 180px; }
-
-  .empty { padding: 48px 20px; text-align: center; color: var(--ink-2); }
-  .empty h2 { font-size: 17px; margin: 0 0 6px; color: var(--ink); font-weight: 600; }
-  .empty p { margin: 0 auto 16px; max-width: 420px; }
-
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 10px 16px; border-bottom: 1px solid var(--line); background: #fbfbfc; position: sticky; top: 0; }
-  td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  tr:last-child td { border-bottom: 0; }
-  .id { font-family: var(--mono); font-size: 13px; word-break: break-all; }
-  .id mark { background: var(--bad-soft); color: var(--bad); border-radius: 3px; padding: 0 1px; }
-  .pill { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-  .pill.ok { background: var(--ok-soft); color: var(--ok); }
-  .pill.bad { background: var(--bad-soft); color: var(--bad); }
-  .pill.dup { background: var(--warn-soft); color: var(--warn); margin-left: 6px; }
-  .muted { color: var(--ink-3); }
-  .errs { margin: 4px 0 0; padding: 0; list-style: none; color: var(--bad); font-size: 13px; }
-  .errs li::before { content: "• "; }
-  .table-wrap { max-height: 70vh; overflow: auto; border-radius: 0 0 var(--radius) var(--radius); }
-  .more { padding: 12px 16px; text-align: center; border-top: 1px solid var(--line); }
-
-  details.guide { margin-top: 20px; padding: 14px 16px; }
-  details.guide summary { cursor: pointer; font-weight: 500; }
-  .anatomy { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; font-family: var(--mono); }
-  .seg { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; text-align: center; background: #fbfbfc; }
-  .seg b { display: block; font-size: 15px; font-weight: 500; }
-  .seg span { font-family: Inter, sans-serif; font-size: 11px; color: var(--ink-3); }
-  footer { margin-top: 32px; color: var(--ink-3); font-size: 13px; }
-
-  /* Phone: rows become cards */
-  @media (max-width: 720px) {
-    .wrap { padding: 20px 16px 48px; }
-    thead { display: none; }
-    table, tbody, tr, td { display: block; width: 100%; }
-    tr { border-bottom: 1px solid var(--line); padding: 12px 16px; }
-    td { border: 0; padding: 3px 0; }
-    td[data-k]::before { content: attr(data-k) ": "; color: var(--ink-3); font-size: 12px; }
-    td.c-id::before { content: none; }
-    .search { width: 100%; order: 10; }
-    .summary .spacer { display: none; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIN and LLPIN checker</title>
+  <meta name="description" content="Paste a list of Indian CINs and LLPINs and see which are well-formed, plus the listing status, state, year and company type each one encodes.">
+  <meta name="theme-color" content="#18223a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324418f'/%3E%3Cpath d='M9 10h14M9 16h9M9 22h6' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M19 22l2.5 2.5L26 19' stroke='%2385e0b8' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="logo"><div class="logo-mark" aria-hidden="true">CIN</div> CIN &amp; LLPIN Checker</div>
-    <small>Works offline. Nothing you paste leaves your browser.</small>
+  <a class="skip" href="#results">Skip to results</a>
+
+  <header class="masthead">
+    <div class="wrap masthead__row">
+      <div class="brand">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M9 10h14M9 16h9M9 22h6"/><path class="tick" d="M19 22l2.5 2.5L26 19"/></svg>
+        <span class="brand__name">CIN Checker</span>
+      </div>
+      <p class="masthead__privacy">Runs in your browser. Nothing you paste is uploaded.</p>
+    </div>
   </header>
 
-  <h1>What does this CIN actually say?</h1>
-  <p class="sub">Paste Corporate Identity Numbers or LLP IDs, one per line. You'll see which are valid, and for each company whether it's listed, its state, year of incorporation and company type. If one is wrong, it shows exactly where.</p>
-
-  <div class="grid">
-    <section class="card input-card">
-      <label class="lbl" for="input">CINs and LLPINs</label>
-      <textarea id="input" spellcheck="false" autocomplete="off" placeholder="L17110MH1973PLC019786&#10;U72900KA2015PTC082988&#10;AAA-1234"></textarea>
-      <div class="input-foot">
-        <span class="hint" id="count">One per line. Commas, tabs and spaces are fine too.</span>
-        <div class="btns">
-          <button type="button" id="sample">Try an example</button>
-          <button type="button" id="clear">Clear</button>
-          <button type="button" id="csv" disabled>Download CSV</button>
-        </div>
-      </div>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Check a list of CINs and LLPINs</h1>
+      <p class="lede">Paste company or LLP numbers, one per line. Each one is checked as you type: is it well-formed, and what does it say about the company — listed or not, state, year and type.</p>
     </section>
 
-    <section class="card" id="results" aria-live="polite"></section>
-  </div>
+    <div class="layout">
+      <section class="panel input-panel" aria-label="Your list">
+        <div class="input-panel__head">
+          <label for="ids" class="field-label">CINs or LLPINs, one per line</label>
+          <span id="lineCount" class="muted small" aria-hidden="true"></span>
+        </div>
+        <div class="editor">
+          <textarea id="ids" spellcheck="false" autocapitalize="characters" autocomplete="off" autocorrect="off" wrap="off"
+            placeholder="L17110MH1973PLC019786&#10;U62013TS2024PTC183285&#10;ACO-5667"
+            aria-describedby="inputHelp"></textarea>
+        </div>
+        <p id="inputHelp" class="help">Commas, tabs, spaces, lower case, quotes and column headers are fine — they are cleaned up for you.</p>
+        <div class="input-actions">
+          <button type="button" class="btn btn--primary" id="sampleBtn">Try sample data</button>
+          <button type="button" class="btn" id="fileBtn">Open .txt or .csv</button>
+          <button type="button" class="btn btn--quiet" id="clearBtn">Clear</button>
+          <input type="file" id="fileInput" accept=".txt,.csv,.tsv,text/plain,text/csv" hidden>
+        </div>
+      </section>
 
-  <details class="card guide">
-    <summary>How a CIN is built</summary>
-    <div class="anatomy" aria-label="Example CIN L17110MH1973PLC019786 split into parts">
-      <div class="seg"><b>L</b><span>Listed / Unlisted</span></div>
-      <div class="seg"><b>17110</b><span>Industry (NIC code)</span></div>
-      <div class="seg"><b>MH</b><span>State</span></div>
-      <div class="seg"><b>1973</b><span>Year</span></div>
-      <div class="seg"><b>PLC</b><span>Company type</span></div>
-      <div class="seg"><b>019786</b><span>Registration no.</span></div>
+      <section class="panel results-panel" id="results" aria-labelledby="resultsTitle" tabindex="-1">
+        <h2 id="resultsTitle" class="visually-hidden">Results</h2>
+        <p id="liveStatus" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+
+        <!-- Empty state: teaches the format without instructions -->
+        <p id="emptyNote" class="empty-note" hidden></p>
+        <div id="emptyState" class="empty">
+          <p class="empty__title">How a CIN is read</p>
+          <div class="anatomy" aria-label="Example CIN L17110MH1973PLC019786 broken into its six parts">
+            <div class="anatomy__id" aria-hidden="true">
+              <span class="seg seg--listing">L</span><span class="seg seg--industry">17110</span><span class="seg seg--state">MH</span><span class="seg seg--year">1973</span><span class="seg seg--type">PLC</span><span class="seg seg--regno">019786</span>
+            </div>
+            <dl class="anatomy__key">
+              <div class="k k--listing"><dt>L</dt><dd>Listed on a stock exchange (U = unlisted)</dd></div>
+              <div class="k k--industry"><dt>17110</dt><dd>Industry code (NIC)</dd></div>
+              <div class="k k--state"><dt>MH</dt><dd>State: Maharashtra</dd></div>
+              <div class="k k--year"><dt>1973</dt><dd>Year of incorporation</dd></div>
+              <div class="k k--type"><dt>PLC</dt><dd>Type: public limited company</dd></div>
+              <div class="k k--regno"><dt>019786</dt><dd>Registrar’s serial number</dd></div>
+            </dl>
+          </div>
+          <div class="llp-note">
+            <p class="llp-note__id" aria-hidden="true"><span class="seg seg--series">AAA</span>-<span class="seg seg--serial">1234</span></p>
+            <p>An <strong>LLPIN</strong> is three letters, a hyphen and four digits. It is only a serial number, so it carries no state, year or type.</p>
+          </div>
+          <p class="empty__cta">Paste your list into the box, or <button type="button" class="linkbtn" id="sampleBtn2">try the sample data</button>.</p>
+        </div>
+
+        <div id="resultsBody" hidden>
+          <div class="toolbar">
+            <div class="filters" role="group" aria-label="Show">
+              <button type="button" class="chip" data-filter="all" aria-pressed="true">All <b id="cAll">0</b></button>
+              <button type="button" class="chip chip--valid" data-filter="valid" aria-pressed="false">Valid <b id="cValid">0</b></button>
+              <button type="button" class="chip chip--invalid" data-filter="invalid" aria-pressed="false">Invalid <b id="cInvalid">0</b></button>
+              <button type="button" class="chip chip--dup" data-filter="duplicates" aria-pressed="false">Duplicates <b id="cDup">0</b></button>
+              <button type="button" class="chip chip--warn" data-filter="warnings" aria-pressed="false">To check <b id="cWarn">0</b></button>
+            </div>
+            <div class="exports">
+              <button type="button" class="btn btn--small" id="copyBtn">Copy valid IDs</button>
+              <button type="button" class="btn btn--small" id="csvBtn">Download CSV</button>
+            </div>
+          </div>
+          <p id="summaryLine" class="summary-line"></p>
+
+          <table class="results" id="resultsTable">
+            <caption class="visually-hidden">Check results, one row per identifier</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-line">Line</th>
+                <th scope="col" class="col-id">Identifier</th>
+                <th scope="col">Result</th>
+                <th scope="col">Entity</th>
+                <th scope="col">Listed</th>
+                <th scope="col">State</th>
+                <th scope="col">Year</th>
+                <th scope="col">Company type</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="noMatch" class="no-match" hidden>Nothing to show under this filter.</p>
+          <div class="more" id="moreWrap" hidden><button type="button" class="btn" id="moreBtn"></button></div>
+        </div>
+
+        <p class="caveat"><strong>A format check is not a registry check.</strong> CINs have no check digit, so a number can be well-formed and still not belong to any company, or belong to one that is struck off. The listing status and type are as they were when the CIN was last issued. Confirm each one in <a href="https://www.mca.gov.in/content/mca/global/en/mca/master-data/MDS.html" target="_blank" rel="noopener">MCA’s master data</a> (MCA Services → Master Data; the portal asks you to log in).</p>
+      </section>
     </div>
-    <p class="muted" style="margin:8px 0 0">An LLPIN is 3 letters, a hyphen and 4 digits (for example AAA-1234). It identifies an LLP but doesn't encode a state or year. The check here is format-only: a correctly formed CIN can still belong to no real company. Confirm the record on filesure.in or the MCA portal.</p>
-  </details>
 
-  <footer>Format rules follow the MCA CIN structure: 1 + 5 + 2 + 4 + 3 + 6 = 21 characters.</footer>
-</div>
+    <section class="reference" aria-labelledby="refTitle">
+      <h2 id="refTitle">Codes this checker knows</h2>
+      <div class="reference__grid">
+        <details>
+          <summary>Company type codes (characters 13–15)</summary>
+          <table class="ref-table" id="typeTable"><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody></tbody></table>
+        </details>
+        <details>
+          <summary>State and RoC codes (characters 7–8)</summary>
+          <table class="ref-table" id="stateTable"><thead><tr><th scope="col">Code</th><th scope="col">State or union territory</th></tr></thead><tbody></tbody></table>
+        </details>
+        <details>
+          <summary>What else is checked</summary>
+          <ul class="ref-list">
+            <li>Character 1 must be L (listed) or U (unlisted).</li>
+            <li>The year must be between 1850 (the first Companies Act) and this year.</li>
+            <li>The industry code is shown under both NIC 2008 and NIC 2004, because CINs were issued under both and the division numbers differ (17 is textiles in 2004 but paper in 2008).</li>
+            <li>Letter O for zero and letter I for one are spotted and a fix is offered.</li>
+            <li>PANs, GSTINs, DINs and foreign company numbers (FCRN, like F00471) are recognised and named.</li>
+            <li>Warnings, not errors: an L with a private-company code, an OPC dated before 2014, an LLPIN outside the A series.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
 
-<script>
-/* ---------- Reference data ---------- */
-// State / UT codes used in CINs (MCA). Includes older codes still found on existing CINs.
-const STATES = {
-  AN: "Andaman and Nicobar Islands", AP: "Andhra Pradesh", AR: "Arunachal Pradesh", AS: "Assam",
-  BR: "Bihar", CH: "Chandigarh", CT: "Chhattisgarh", CG: "Chhattisgarh", DN: "Dadra and Nagar Haveli",
-  DD: "Daman and Diu", DL: "Delhi", GA: "Goa", GJ: "Gujarat", HR: "Haryana", HP: "Himachal Pradesh",
-  JK: "Jammu and Kashmir", JH: "Jharkhand", KA: "Karnataka", KL: "Kerala", LA: "Ladakh",
-  LD: "Lakshadweep", MP: "Madhya Pradesh", MH: "Maharashtra", MN: "Manipur", ML: "Meghalaya",
-  MZ: "Mizoram", NL: "Nagaland", OR: "Odisha", OD: "Odisha", PY: "Puducherry", PB: "Punjab",
-  RJ: "Rajasthan", SK: "Sikkim", TN: "Tamil Nadu", TG: "Telangana", TS: "Telangana", TR: "Tripura",
-  UP: "Uttar Pradesh", UR: "Uttarakhand", UK: "Uttarakhand", WB: "West Bengal"
-};
-
-// Company type / class codes (characters 13 to 15 of a CIN).
-const TYPES = {
-  PLC: "Public limited company",
-  PTC: "Private limited company",
-  OPC: "One person company",
-  GOI: "Government company (Central Government)",
-  SGC: "Government company (State Government)",
-  NPL: "Not-for-profit licensed company (Section 8)",
-  FTC: "Subsidiary of a foreign company",
-  FLC: "Financial lease company",
-  GAP: "Public company limited by guarantee (with share capital)",
-  GAT: "Private company limited by guarantee (with share capital)",
-  ULL: "Public company with unlimited liability",
-  ULT: "Private company with unlimited liability"
-};
-
-const THIS_YEAR = new Date().getFullYear();
-const EARLIEST_YEAR = 1850; // Indian company registrations go back to the 1850s.
-
-/* ---------- Parsing ---------- */
-function splitInput(text) {
-  return text
-    .split(/[\n,;\t]+/)
-    .map(s => s.replace(/\s+/g, "").toUpperCase())
-    .filter(Boolean);
-}
-
-// Returns { id, kind, valid, errors[], bad[] (indices to highlight), fields{} }
-function check(raw) {
-  const id = raw;
-  const errors = [];
-  const bad = new Set();
-
-  // LLPIN: AAA-1234. Anything with a hyphen, or 3 letters followed by digits, is treated as an attempted LLPIN.
-  const looksLLP = id.includes("-") || /^[A-Z]{3}\d{1,5}$/.test(id);
-  if (looksLLP) {
-    const ok = /^[A-Z]{3}-\d{4}$/.test(id);
-    if (!ok) {
-      if (/^[A-Z]{3}\d{4}$/.test(id)) { errors.push("Missing the hyphen: an LLPIN looks like AAA-1234"); bad.add(3); }
-      else errors.push("An LLPIN is 3 letters, a hyphen and 4 digits, like AAA-1234");
-    }
-    return { id, kind: "LLP", valid: ok, errors, bad,
-      fields: ok ? { listing: "Not applicable", state: "Not in an LLPIN", year: "Not in an LLPIN", type: "Limited liability partnership" } : {} };
-  }
-
-  // Too short to be a CIN and not an LLPIN: say so plainly instead of listing 6 errors.
-  if (id.length < 15) {
-    errors.push(`Not a CIN (21 characters, e.g. L17110MH1973PLC019786) or an LLPIN (e.g. AAA-1234)`);
-    return { id, kind: "Unknown", valid: false, errors, bad, fields: {} };
-  }
-
-  // CIN: 21 characters.
-  const fields = {};
-  if (id.length !== 21) {
-    errors.push(`A CIN has 21 characters; this has ${id.length}` + (id.length > 21 ? " (extra characters at the end?)" : " (something is missing)"));
-  }
-  const c = id.padEnd(21, " ");
-
-  const L = c[0];
-  if (L === "L") fields.listing = "Listed";
-  else if (L === "U") fields.listing = "Unlisted";
-  else { errors.push(`1st character must be L (listed) or U (unlisted), not "${L.trim() || "blank"}"`); bad.add(0); }
-
-  const nic = c.slice(1, 6);
-  if (!/^\d{5}$/.test(nic)) { errors.push(`Characters 2–6 are the industry code and must be 5 digits; found "${nic.trim()}"`); for (let i = 1; i < 6; i++) if (!/\d/.test(c[i])) bad.add(i); }
-  else fields.nic = nic;
-
-  const st = c.slice(6, 8);
-  if (STATES[st]) fields.state = STATES[st];
-  else { errors.push(`"${st.trim()}" isn't a state code (characters 7–8), e.g. MH, DL, KA`); bad.add(6); bad.add(7); }
-
-  const yr = c.slice(8, 12);
-  if (!/^\d{4}$/.test(yr)) { errors.push(`Characters 9–12 should be the year of incorporation; found "${yr.trim()}"`); for (let i = 8; i < 12; i++) bad.add(i); }
-  else if (+yr < EARLIEST_YEAR || +yr > THIS_YEAR) { errors.push(`Year ${yr} isn't possible (must be ${EARLIEST_YEAR}–${THIS_YEAR})`); for (let i = 8; i < 12; i++) bad.add(i); }
-  else fields.year = yr;
-
-  const ty = c.slice(12, 15);
-  if (TYPES[ty]) fields.type = TYPES[ty];
-  else { errors.push(`"${ty.trim()}" isn't a company type code (characters 13–15), e.g. PTC, PLC, OPC`); for (let i = 12; i < 15; i++) bad.add(i); }
-
-  const reg = c.slice(15, 21);
-  if (!/^\d{6}$/.test(reg)) { errors.push(`The last 6 characters are the registration number and must be digits; found "${reg.trim()}"`); for (let i = 15; i < 21; i++) if (!/\d/.test(c[i])) bad.add(i); }
-
-  // Cross-check: a listed company must be a public company.
-  if (!errors.length && L === "L" && ["PTC", "OPC", "GAT", "ULT"].includes(ty)) {
-    errors.push(`Listed (L) but the type is ${ty}: a private or one-person company can't be listed`);
-    bad.add(0); for (let i = 12; i < 15; i++) bad.add(i);
-  }
-
-  return { id, kind: "Company", valid: errors.length === 0, errors, bad, fields };
-}
-
-/* ---------- Rendering ---------- */
-const $ = s => document.querySelector(s);
-const input = $("#input"), results = $("#results");
-let state = { rows: [], filter: "all", q: "", limit: 200 };
-
-const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
-
-function highlight(id, bad) {
-  if (!bad.size) return esc(id);
-  return [...id].map((ch, i) => bad.has(i) ? `<mark>${esc(ch)}</mark>` : esc(ch)).join("");
-}
-
-function render() {
-  const rows = state.rows;
-  $("#csv").disabled = rows.length === 0;
-  if (!rows.length) {
-    const typed = input.value.trim().length > 0;
-    results.innerHTML = `<div class="empty">
-      <h2>${typed ? "Nothing to check yet" : "Paste a list to begin"}</h2>
-      <p>${typed ? "We couldn't find any IDs in that text." : "Results appear here as you type. Try a real CIN like L17110MH1973PLC019786."}</p>
-      <button type="button" class="primary" onclick="loadSample()">Try an example</button></div>`;
-    return;
-  }
-  const nValid = rows.filter(r => r.valid).length;
-  const nBad = rows.length - nValid;
-  const nDup = new Set(rows.filter(r => r.dup).map(r => r.id)).size;
-  let view = rows;
-  if (state.filter === "valid") view = rows.filter(r => r.valid);
-  if (state.filter === "invalid") view = rows.filter(r => !r.valid);
-  if (state.q) view = view.filter(r => r.id.includes(state.q.toUpperCase()));
-
-  const tab = (key, label, n) => `<button type="button" class="tab" aria-pressed="${state.filter === key}" data-f="${key}">${label}<span class="n">${n}</span></button>`;
-  const shown = view.slice(0, state.limit);
-  const body = shown.map(r => {
-    const f = r.fields;
-    const status = r.valid ? `<span class="pill ok">Valid</span>` : `<span class="pill bad">Invalid</span>`;
-    const dup = r.dup ? `<span class="pill dup" title="This ID appears more than once">Duplicate</span>` : "";
-    const errs = r.errors.length ? `<ul class="errs">${r.errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : "";
-    const v = x => x ? esc(x) : `<span class="muted">—</span>`;
-    return `<tr>
-      <td class="c-id"><div class="id">${highlight(r.id, r.bad)}</div>${errs}</td>
-      <td data-k="Status">${status}${dup}</td>
-      <td data-k="Entity">${r.kind}</td>
-      <td data-k="Listing">${v(f.listing)}</td>
-      <td data-k="State">${v(f.state)}</td>
-      <td data-k="Year">${v(f.year)}</td>
-      <td data-k="Type">${v(f.type)}</td>
-    </tr>`;
-  }).join("");
-
-  results.innerHTML = `
-    <div class="summary">
-      ${tab("all", "All", rows.length)}${tab("valid", "Valid", nValid)}${tab("invalid", "Invalid", nBad)}
-      ${nDup ? `<span class="hint">${nDup} ID${nDup > 1 ? "s" : ""} pasted more than once</span>` : ""}
-      <span class="spacer"></span>
-      <input class="search" type="search" placeholder="Find an ID" aria-label="Find an ID" value="${esc(state.q)}">
+  <footer class="footer">
+    <div class="wrap">
+      <p>Independent tool. Not affiliated with the Ministry of Corporate Affairs. Format rules and sources are on <a href="https://github.com/dhruvpaleja/cin-checker" rel="noopener">GitHub</a>.</p>
     </div>
-    ${view.length ? `<div class="table-wrap"><table>
-      <thead><tr><th>ID</th><th>Status</th><th>Entity</th><th>Listing</th><th>State</th><th>Year</th><th>Company type</th></tr></thead>
-      <tbody>${body}</tbody></table></div>` : `<div class="empty"><p>No ${state.filter === "all" ? "" : state.filter + " "}IDs match.</p></div>`}
-    ${view.length > state.limit ? `<div class="more"><button type="button" id="more">Show ${Math.min(200, view.length - state.limit)} more (${view.length - state.limit} hidden)</button></div>` : ""}`;
+  </footer>
 
-  results.querySelectorAll(".tab").forEach(b => b.onclick = () => { state.filter = b.dataset.f; state.limit = 200; render(); });
-  const s = results.querySelector(".search");
-  s.oninput = () => { state.q = s.value.trim(); const pos = s.selectionStart; render(); const n = results.querySelector(".search"); n.focus(); n.setSelectionRange(pos, pos); };
-  const m = results.querySelector("#more"); if (m) m.onclick = () => { state.limit += 200; render(); };
-}
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-function run() {
-  const ids = splitInput(input.value);
-  const seen = new Map();
-  ids.forEach(id => seen.set(id, (seen.get(id) || 0) + 1));
-  state.rows = ids.map(id => ({ ...check(id), dup: seen.get(id) > 1 }));
-  state.limit = 200;
-  $("#count").textContent = ids.length ? `${ids.length} ID${ids.length > 1 ? "s" : ""} found` : "One per line. Commas, tabs and spaces are fine too.";
-  render();
-}
-
-function loadSample() {
-  input.value = [
-    "L17110MH1973PLC019786",
-    "U72900KA2015PTC082988",
-    "U74999DL2019OPC351234",
-    "AAA-1234",
-    "L17110MH1973PTC019786",
-    "U72900XX2015PTC08298",
-    "AAB1234",
-    "U72900KA2035PTC082988"
-  ].join("\n");
-  run(); input.focus();
-}
-window.loadSample = loadSample;
-
-function downloadCSV() {
-  const head = ["id", "status", "entity", "listing", "state", "year", "nic_code", "company_type", "problems"];
-  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [head.join(",")].concat(state.rows.map(r => [
-    r.id, r.valid ? "valid" : "invalid", r.kind, r.fields.listing, r.fields.state, r.fields.year, r.fields.nic, r.fields.type, r.errors.join(" | ")
-  ].map(q).join(",")));
-  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "cin-check.csv" });
-  a.click(); URL.revokeObjectURL(a.href);
-}
-
-let t;
-input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 120); });
-$("#sample").onclick = loadSample;
-$("#clear").onclick = () => { input.value = ""; state.q = ""; state.filter = "all"; run(); input.focus(); };
-$("#csv").onclick = downloadCSV;
-run();
-</script>
+  <script src="cin.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
